@@ -5,6 +5,7 @@
 ## Aktuální stav
 **Fáze 2 – demolice, 1. krok (promáčkliny, praskající a rozbitá skla, uvolněné a odpadlé díly, hoření → výbuch): HOTOVO, čeká na otestování.**
 Hráč ještě otestuje 9. kolo a odpoví na otázky. Čeká se na zapojení 50 nových aut (modely jsou v `assets/cars`, seznam v `assets/cars/SEZNAM_NOVYCH_AUT.md`).
+**Test Tripo – Skyline R34:** připraveno, čeká se, až hráč vygeneruje model v Tripu (návod `assets/test_tripo/NAVOD.md`).
 
 ## Fáze
 | # | Fáze | Stav |
@@ -151,6 +152,18 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 - **Test**: `godot --path . -- --demotest=octavia [--shots=SLOZKA]` – zmrazené auto dostane 12 umělých nárazů
   ze všech stran, vypíše stav skel a dílů a časy; se `--shots` fotí auto.
 
+## Test Tripo vs. stažený model (Skyline R34) – připraveno, čeká na model z Tripa
+- **Vstup pro Tripo**: `assets/test_tripo/vstup/` = 4 pohledy (Front, Left, Back, Right) + 3/4 pohled našeho Skyline
+  na světlém pozadí, stejné měřítko, 1024 px. Složka má `.gdignore` (Godot ji neimportuje). Návod pro hráče: `assets/test_tripo/NAVOD.md`.
+  Vyrobeno: `godot --path . --resolution 1536x1536 res://scenes/dev/model_viewer.tscn -- --car=skyline --vstup --out=SLOZKA/skyline`
+  (`--vstup` = světlé pozadí, odlesky z denní oblohy, stín, ořez všech pohledů stejným čtvercem).
+- **Srovnání**: `--demotest=ID --detail` = bez HUD, 8 záběrů nového auta (3/4 zepředu a zezadu, bok, předek, shora,
+  detail světlometu, detail kola, interiér oknem) a po 3/6/9 nárazech a výbuchu 3/4 a interiér.
+  `python3 tools/porovnani_aut.py A B vystup.png --nazvy "Stažený model,Tripo"` složí snímky vedle sebe.
+  V cloudu trvá jeden běh ~8 min (softwarové vykreslování).
+- Až model dorazí: zapojit jako `skyline_tripo` (modely_aut.cfg + tuning se stejnými hodnotami jako `skyline`),
+  vyfotit obě auta ve dne i v noci, poslat hráči srovnání a rozhodnout o dílně.
+
 ## 9. kolo – zpětná vazba k 8. kolu (přání hráče)
 - **Neviditelné překážky a křivé chodníky u křižovatek ve svahu** (hlavní stížnost):
   roh chodníku je teď pás mezi okrajem vozovky a okrajem bloku (nezasahuje do silnice), výška rohu podle obou ulic,
@@ -265,6 +278,17 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 - Scény se staví převážně v kódu (méně křehké .tscn soubory).
 - Styl NFSU2 = inspirace atmosférou a pocitem, ne kopie mapy, HUD 1:1 ani obsahu původní hry.
 - Textury v `assets/textures` mají v `.import` zapnuté mipmapy a VRAM kompresi (normal mapy jako normal map).
+- **Auta = stažené modely, ne AI** (rozhodnuto s hráčem 29. 11.; hráči jde jen o kvalitu, ne o čas ani kredity).
+  Modely od lidí mají přesný tvar, průhledná skla s interiérem a oddělené materiály (lak jde přebarvit, světla svítí).
+  AI (Tripo) má sklo neprůhledné, kabinu plnou a texturu se zapečeným světlem, což naší demolici nevyhovuje.
+  Plán: „dílna“ v Blenderu (skript v cloudu) dodělá každé auto: díly zvlášť (kapota, kufr, dveře, nárazníky, blatníky,
+  zrcátka, spoiler), tloušťka plechu a vnitřní strana, pod kapotou motorový prostor, ve dveřích rám, každé okno zvlášť
+  jako sklo, jednotné materiály, kola v souboru, jednodušší verze pro soupeře. Slabé modely (MR2, Silvia S14, Trabant,
+  Impala, GTO) nahradit. Než začne, ověří se to testem Tripo vs. stažený Skyline (níže).
+- **Tripo (předplatné hráče) se použije tam, kde dává smysl:**
+  1. rekvizity a demolice okolí: bariéry, kontejnery, kužely, trosky, garáž,
+  2. zbraně a nástrahy pro fázi 3 (tam se AI hodí nejvíc),
+  3. interiér nebo motor pro auta, kterým chybí.
 
 ## Známé nedostatky / nápady na později
 - Silvia: model je „výstavní“, dveře a kapota se zavírají v kódu (`transformace`, `reset_deti` v modely_aut.cfg).
@@ -279,6 +303,7 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 
 ## Další krok
 - Počkat na zpětnou vazbu k 9. kolu a na odpovědi na otázky, opravit chyby, pak fáze 2 (plná demolice).
+- Test Tripo vs. stažený Skyline (čeká na GLB z Tripa) → podle výsledku dílna na auta v Blenderu.
 
 ## Vývojářské poznámky
 - Automatický test: `godot --path . -- --autotest [--shots=SLOZKA] [--rychle]`
@@ -300,5 +325,5 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
   nebo s `--car=octavia` (hotové auto).
 - Snímky města: `godot --path . -- --snapshot=SLOZKA [--pohledy=mapa,start,reka,stare,mrizka,dalnice,plocha,okruh0..7] [--tacho=otacky,rychlost,nitro] [--noc] [--mapa] [--auta=id,id] [--nitro=id,id]`
 - Ladicí klávesa K = +25 % poškození.
-- Test demolice: `godot --path . -- --demotest=octavia [--shots=SLOZKA]`; výpis dílů/skel modelu:
+- Test demolice: `godot --path . -- --demotest=octavia [--shots=SLOZKA] [--detail]`; výpis dílů/skel modelu:
   `godot --headless --path . -s res://scripts/dev/part_names.gd -- id1 id2`, materiály: `-s res://scripts/dev/mat_names.gd -- id`
