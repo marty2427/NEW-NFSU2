@@ -389,6 +389,10 @@ def motorovy_prostor(cfg, kapota):
         zv = z0 + 0.25
         valec(x, zv, dno + 0.05, pod_kapotou(zv - 0.1, zv + 0.1, x - 0.1, x + 0.1) - 0.02, 0.09, lak)
     kvadr(0.3, 0.52, dno + 0.05, min(dno + 0.25, pod_kapotou(z1 - 0.35, z1 - 0.12, 0.3, 0.52) - 0.02), z1 - 0.35, z1 - 0.12, cerny)
+    # krycí plech mezi kapotou a čelním sklem (jinak je přes sklo vidět do motorového prostoru)
+    zad = [v.y for v in vs if v.z < zmin + 0.06]
+    vyska = (sum(zad) / len(zad) if zad else 0.8) - 0.03
+    kvadr(-sirka, sirka, vyska - 0.01, vyska, zmin - mm.get("plech_pod_sklo", 0.12), zmin + 0.16, cerny)
     me = bpy.data.meshes.new("motor")
     bm.to_mesh(me)
     bm.free()
