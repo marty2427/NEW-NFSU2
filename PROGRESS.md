@@ -165,7 +165,9 @@ studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, 
   Hořící auto nezčerná (nemá materiál „lak“).
 - Vstup byl ten nejlepší možný (snímky našeho modelu). Z obyčejných fotek by výsledek byl horší.
 - Závěr: auta dál ze stažených modelů + dílna (díly, sklo, interiér); Tripo na rekvizity, zbraně, interiér/motor (viz rozhodnutí).
-- Konfigurace testovacích aut zůstává v `modely_aut.cfg`/`auta.cfg`; modely nejsou v gitu (ZIPy ano), bez nich se auta nenabízí.
+- Konfigurace testovacích aut zůstává v `modely_aut.cfg`/`auta.cfg`; bez modelů se auta nenabízí. ZIPy s modely z Tripa
+  (105 MB) jsou jen v historii gitu, aby se hráči nestahovaly: `git show ab93d68:assets/test_tripo/skyline-tripo-dily.zip > x.zip`
+  (a `skyline-tripo.zip`), rozbalit do `assets/test_tripo/modely/`.
   Poznámka: `skyline_tripo_celek` nemá kola → test vypíše chybu „index 2“ (jen testovací auto, nevadí).
 
 ### Jak byl test připraven
@@ -288,7 +290,8 @@ studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, 
 
 ## Důležitá rozhodnutí
 - **Vývoj běží v cloudu (Claude Code na webu)**, ne přímo na PC Monster. Kód se předává přes GitHub
-  (repo `marty2427/NEW-NFSU2`, větev `claude/intelligent-pasteur-j1fblf`). Hráč stahuje ZIP a otevírá v Godotu 4.7.
+  (repo `marty2427/NEW-NFSU2`). Hlavní větev = `claude/intelligent-pasteur-j1fblf` – tu stahuje `AKTUALIZOVAT.bat`,
+  hráč chce, aby se do ní nahrávalo vždy (29. 11.). Pracovní větev sezení se do ní posílá jako fast-forward.
 - V cloudu testuji Godot 4.7.2 (Linux): kontrola skriptů, automatický jízdní test, měření zrychlení,
   snímky obrazovky přes softwarové vykreslování (FPS tam nejde změřit).
 - Cloud má plný přístup k internetu (nastavil hráč). Modely ze Sketchfabu stahuje Cowork (vyžaduje přihlášení).
