@@ -239,24 +239,58 @@ def material(nazev, barva, kov=0.0, drsnost=0.6):
 
 
 def tloustka(obj, sila, vnitrni_material=None):
-    """Plech s tloustkou: modifikator Solidify dovnitr; vnitrni strana muze mit jiny material."""
-    if vnitrni_material is not None:
-        obj.data.materials.append(vnitrni_material)
-        offset = len(obj.data.materials) - 1
-    else:
-        offset = 0
-    mod = obj.modifiers.new("tloustka", "SOLIDIFY")
+    """Plech s tloustkou. Vnejsi plocha zustane presne puvodni (i s puvodnimi normalami - jinak se
+    zmeni stinovani, napr. pod klikou se objevi skryta prohlubeh). Ke kopii se prida Solidify dovnitr,
+    z kopie se nechaji jen vnitrni strana a lem a pripoji se k originalu.
+    Tloustku dostane jen nejvetsi souvisly kus (plech), ne drobne kousky (klika, spoiler, blinkr).
+    vnitrni_material: material vnitrni strany (jinak stejny jako venku)."""
+    if sila <= 0:
+        return
+    kusy = rozdel_na_ostrovy(obj)
+    hlavni = set(kusy[0][0])
+    kopie = obj.copy()
+    kopie.data = obj.data.copy()
+    bpy.context.scene.collection.objects.link(kopie)
+    if len(kusy) > 1:
+        # z kopie pryc drobne kousky
+        bm = bmesh.new()
+        bm.from_mesh(kopie.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in hlavni], context="FACES")
+        bm.to_mesh(kopie.data)
+        bm.free()
+    n = len(kopie.data.materials)
+    puvodni = list(kopie.data.materials)
+    for m in puvodni:                                  # sloty n..2n-1 = vnitrni strana
+        kopie.data.materials.append(vnitrni_material or m)
+    for m in puvodni:                                  # sloty 2n..3n-1 = lem
+        kopie.data.materials.append(m)
+    mod = kopie.modifiers.new("tloustka", "SOLIDIFY")
     mod.thickness = sila
     mod.offset = -1.0
     mod.use_even_offset = False
     mod.thickness_clamp = 1.0               # na ostrych hranach a drobnych plochach nepreleti
     mod.use_thickness_angle_clamp = True
     mod.use_rim = True
-    mod.use_flip_normals = False
-    mod.material_offset = offset
-    mod.material_offset_rim = 0
-    bpy.context.view_layer.objects.active = obj
+    mod.material_offset = n
+    mod.material_offset_rim = 2 * n
+    bpy.context.view_layer.objects.active = kopie
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    # z kopie smazat vnejsi plochy (sloty 0..n-1) - ty ma original
+    bm = bmesh.new()
+    bm.from_mesh(kopie.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index < n], context="FACES")
+    bm.to_mesh(kopie.data)
+    bm.free()
+    nazev = obj.name
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    obj.select_set(True)
+    kopie.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.join()
+    obj.name = nazev
+    bpy.ops.object.material_slot_remove_unused()
 
 
 def rozdel_na_ostrovy(obj):

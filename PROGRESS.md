@@ -5,7 +5,9 @@
 ## Aktuální stav
 **Fáze 2 – demolice, 1. krok (promáčkliny, praskající a rozbitá skla, uvolněné a odpadlé díly, hoření → výbuch): HOTOVO, čeká na otestování.**
 Hráč ještě otestuje 9. kolo a odpoví na otázky. Čeká se na zapojení 50 nových aut (modely jsou v `assets/cars`, seznam v `assets/cars/SEZNAM_NOVYCH_AUT.md`).
-**Test Tripo – Skyline R34: HOTOVO** – stažený model vyhrál (výsledky níže, snímky `assets/test_tripo/vysledek/`). Čeká se na souhlas hráče s dílnou.
+**Test Tripo – Skyline R34: HOTOVO** – stažený model vyhrál (výsledky níže, snímky `assets/test_tripo/vysledek/`).
+**Dílna (`tools/dilna/`): Skyline R34 HOTOVO** – 10 odpadávajících dílů, motor pod kapotou, čeká na otestování hráčem.
+Další auta půjdou přes dílnu postupně (s nimi i zapojení 50 nových aut).
 
 ## Fáze
 | # | Fáze | Stav |
@@ -152,16 +154,36 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 - **Test**: `godot --path . -- --demotest=octavia [--shots=SLOZKA]` – zmrazené auto dostane 12 umělých nárazů
   ze všech stran, vypíše stav skel a dílů a časy; se `--shots` fotí auto.
 
+## Dílna – příprava aut pro demolici (`tools/dilna/`, návod `tools/dilna/README.md`) – Skyline HOTOVO 29. 11.
+- **Blender 5.2 LTS** v cloudu (stáhnout z download.blender.org do scratchpadu, `blender -b --python ...`; náhledy přes `xvfb-run -a`).
+- `dilna.py` + nastavení auta `tools/dilna/auta/<auto>.json` → `assets/cars/<auto>/<auto>-dilna.glb` (původní .glb zůstává).
+  `analyza.py` vypíše objekty a nakreslí spáry/ostré hrany karoserie (podle nich se nastaví `seed`/`box` dílů).
+- Díly se vyřezávají „vyplněním“ od bodu uvnitř dílu; zastaví se na spáře (Skyline má spáry jako otevřené hrany sítě),
+  ostré hraně nebo hranici krabice. Nárazníky potřebovaly 2 krabice (bok nárazníku je nižší než střed), blatníky se řežou dřív.
+- **Tloušťka plechu**: vnější plocha zůstává přesně původní (i s normálami), přidá se jen vnitřní strana a lem
+  (Solidify na kopii). Solidify přímo na dílu smazal ručně laděné normály modelu → pod klikou byl vidět hrbol.
+  Karoserie má zevnitř tmavé obložení (`interier`) – přes okna už není vidět „skrz“ auto.
+- **Hra** (`car_model.gd`): materiály pojmenované jako předvolba (`lak`, `sklo`, …) dostanou předvolbu samy, kola `kolo_pl/pp/zl/zp`
+  a díly pojmenované podle klíče se najdou samy → v `modely_aut.cfg` stačí `soubor`, `otoceni`, `polomer_kola`, `svetla_predni`.
+  Demolice zná i `zrcatko_l`/`zrcatko_p`.
+- **Skyline**: kapota, kufr (se spoilerem), 2× dveře (s okny a klikou), 2× blatník, 2× nárazník, 2× zrcátko; motor pod kapotou
+  (vana, blok, červené víko ventilů, sání, filtr, chladič, věže tlumičů, baterie). 57 tis. vrcholů (původně 32 tis.), 5,6 MB.
+  Jízda beze změny (0–100 km/h 3,6 s, okruh Centrum s jezdcem 110,1 s vs. 110,3 s původní). Náraz bez vykreslování 0–10 ms.
+  Snímky: `tools/dilna/nahledy/` (díly barevně, demolice původní vs. dílna ve dne a v noci).
+- Původní Skyline zůstal jako auto `skyline_puvodni` (pro srovnání, je i v nabídce aut ve hře).
+
 ## Test Tripo vs. stažený model (Skyline R34) – HOTOVO 29. 11.
 **Výsledek: stažený model je pro hru výrazně lepší.** Snímky: `assets/test_tripo/vysledek/` (souhrn_noc/den, porovnani_noc/den,
 studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, segmentace Detailed, AI Completion) dodal:
 - **Celý model** (`skyline_tripo_celek`): tvar velmi věrný, ale 4,87 mil. trojúhelníků (náš 62 tis.), 149 MB, jeden materiál
   (lak nejde přebarvit, světla nesvítí), kola srostlá s karoserií, **okna neprůhledná a namalovaná** (interiér nakreslený na skle,
-  v noci okna svítí jako lampy), uvnitř nic. Promáčkliny: přestavba sítě 155–185 ms na náraz (náš 6 ms).
+  v noci okna svítí jako lampy), uvnitř nic. Promáčkliny: přestavba sítě 142 ms na náraz (náš ~1 ms) = záškub.
 - **Na díly** (`skyline_tripo`): 71 dílů, 3,26 mil. trojúhelníků, 1 mil. vrcholů, 99 MB. **Textury dílů spadly na 32–256 px**
   (jen jeden díl 1024) → skvrnitý, „hrbolatý“ lak, švy mezi díly. **Kapota je jeden kus se střechou.** Kola: 4–8 kusů na kolo
   (nesouměrně). Okna jsme udělali průhledná → **auto je uvnitř prázdné** (přes čelní sklo jsou vidět zadní světla zevnitř).
-  Odpadávání dílů naší demolicí fungovalo (dveře, nárazníky, blatníky), ale náraz se skly/díly trval až 343–464 ms (náš ~107 ms) = záškuby.
+  Odpadávání dílů naší demolicí fungovalo (dveře, nárazníky, blatníky). Přestavba sítě 5,6 ms na náraz (náš ~1 ms).
+  **Oprava měření:** dříve uváděné „náraz až 343–464 ms“ bylo zkreslené vykreslováním v cloudu (první zobrazení nových
+  materiálů, např. prasklého skla) – bez vykreslování (`--headless`) trvá náraz u všech modelů 1–10 ms.
   Hořící auto nezčerná (nemá materiál „lak“).
 - Vstup byl ten nejlepší možný (snímky našeho modelu). Z obyčejných fotek by výsledek byl horší.
 - Závěr: auta dál ze stažených modelů + dílna (díly, sklo, interiér); Tripo na rekvizity, zbraně, interiér/motor (viz rozhodnutí).
@@ -324,7 +346,8 @@ studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, 
 
 ## Další krok
 - Počkat na zpětnou vazbu k 9. kolu a na odpovědi na otázky, opravit chyby, pak fáze 2 (plná demolice).
-- Test Tripo vs. stažený Skyline: hotovo, vyhrál stažený model → po souhlasu hráče dílna na auta v Blenderu.
+- Dílna: Skyline hotový → podle ohlasu hráče další auta (nejdřív 7 původních, pak 50 nových). Motor by šel
+  nahradit modelem z Tripa (motor RB26 apod.), pokud se jednoduchý motor nebude líbit.
 
 ## Vývojářské poznámky
 - Automatický test: `godot --path . -- --autotest [--shots=SLOZKA] [--rychle]`
@@ -346,5 +369,6 @@ studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, 
   nebo s `--car=octavia` (hotové auto).
 - Snímky města: `godot --path . -- --snapshot=SLOZKA [--pohledy=mapa,start,reka,stare,mrizka,dalnice,plocha,okruh0..7] [--tacho=otacky,rychlost,nitro] [--noc] [--mapa] [--auta=id,id] [--nitro=id,id]`
 - Ladicí klávesa K = +25 % poškození.
+- Dílna: `blender -b --python tools/dilna/dilna.py -- tools/dilna/auta/skyline.json [--nahled SLOZKA]`, rozbor modelu `tools/dilna/analyza.py`.
 - Test demolice: `godot --path . -- --demotest=octavia [--shots=SLOZKA] [--detail]`; výpis dílů/skel modelu:
   `godot --headless --path . -s res://scripts/dev/part_names.gd -- id1 id2`, materiály: `-s res://scripts/dev/mat_names.gd -- id`
