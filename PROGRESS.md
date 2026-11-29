@@ -5,7 +5,7 @@
 ## Aktuální stav
 **Fáze 2 – demolice, 1. krok (promáčkliny, praskající a rozbitá skla, uvolněné a odpadlé díly, hoření → výbuch): HOTOVO, čeká na otestování.**
 Hráč ještě otestuje 9. kolo a odpoví na otázky. Čeká se na zapojení 50 nových aut (modely jsou v `assets/cars`, seznam v `assets/cars/SEZNAM_NOVYCH_AUT.md`).
-**Test Tripo – Skyline R34:** připraveno, čeká se, až hráč vygeneruje model v Tripu (návod `assets/test_tripo/NAVOD.md`).
+**Test Tripo – Skyline R34: HOTOVO** – stažený model vyhrál (výsledky níže, snímky `assets/test_tripo/vysledek/`). Čeká se na souhlas hráče s dílnou.
 
 ## Fáze
 | # | Fáze | Stav |
@@ -152,7 +152,23 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 - **Test**: `godot --path . -- --demotest=octavia [--shots=SLOZKA]` – zmrazené auto dostane 12 umělých nárazů
   ze všech stran, vypíše stav skel a dílů a časy; se `--shots` fotí auto.
 
-## Test Tripo vs. stažený model (Skyline R34) – připraveno, čeká na model z Tripa
+## Test Tripo vs. stažený model (Skyline R34) – HOTOVO 29. 11.
+**Výsledek: stažený model je pro hru výrazně lepší.** Snímky: `assets/test_tripo/vysledek/` (souhrn_noc/den, porovnani_noc/den,
+studio_detail, studio_vse). Tripo (Cowork, 4 pohledy, H3.5 Preview, 8K textura, segmentace Detailed, AI Completion) dodal:
+- **Celý model** (`skyline_tripo_celek`): tvar velmi věrný, ale 4,87 mil. trojúhelníků (náš 62 tis.), 149 MB, jeden materiál
+  (lak nejde přebarvit, světla nesvítí), kola srostlá s karoserií, **okna neprůhledná a namalovaná** (interiér nakreslený na skle,
+  v noci okna svítí jako lampy), uvnitř nic. Promáčkliny: přestavba sítě 155–185 ms na náraz (náš 6 ms).
+- **Na díly** (`skyline_tripo`): 71 dílů, 3,26 mil. trojúhelníků, 1 mil. vrcholů, 99 MB. **Textury dílů spadly na 32–256 px**
+  (jen jeden díl 1024) → skvrnitý, „hrbolatý“ lak, švy mezi díly. **Kapota je jeden kus se střechou.** Kola: 4–8 kusů na kolo
+  (nesouměrně). Okna jsme udělali průhledná → **auto je uvnitř prázdné** (přes čelní sklo jsou vidět zadní světla zevnitř).
+  Odpadávání dílů naší demolicí fungovalo (dveře, nárazníky, blatníky), ale náraz se skly/díly trval až 343–464 ms (náš ~107 ms) = záškuby.
+  Hořící auto nezčerná (nemá materiál „lak“).
+- Vstup byl ten nejlepší možný (snímky našeho modelu). Z obyčejných fotek by výsledek byl horší.
+- Závěr: auta dál ze stažených modelů + dílna (díly, sklo, interiér); Tripo na rekvizity, zbraně, interiér/motor (viz rozhodnutí).
+- Konfigurace testovacích aut zůstává v `modely_aut.cfg`/`auta.cfg`; modely nejsou v gitu (ZIPy ano), bez nich se auta nenabízí.
+  Poznámka: `skyline_tripo_celek` nemá kola → test vypíše chybu „index 2“ (jen testovací auto, nevadí).
+
+### Jak byl test připraven
 - **Vstup pro Tripo**: `assets/test_tripo/vstup/` = 4 pohledy (Front, Left, Back, Right) + 3/4 pohled našeho Skyline
   na světlém pozadí, stejné měřítko, 1024 px. Složka má `.gdignore` (Godot ji neimportuje). Návod pro hráče: `assets/test_tripo/NAVOD.md`,
   prompt pro Cowork (vygeneruje v Tripu a nahraje GLB do `assets/test_tripo/` v této větvi): `assets/test_tripo/PROMPT_COWORK.md`,
@@ -305,7 +321,7 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 
 ## Další krok
 - Počkat na zpětnou vazbu k 9. kolu a na odpovědi na otázky, opravit chyby, pak fáze 2 (plná demolice).
-- Test Tripo vs. stažený Skyline (čeká na GLB z Tripa) → podle výsledku dílna na auta v Blenderu.
+- Test Tripo vs. stažený Skyline: hotovo, vyhrál stažený model → po souhlasu hráče dílna na auta v Blenderu.
 
 ## Vývojářské poznámky
 - Automatický test: `godot --path . -- --autotest [--shots=SLOZKA] [--rychle]`
