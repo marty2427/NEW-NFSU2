@@ -12,7 +12,7 @@ const CELL := 0.25            # bunka mrizky vrcholu (m)
 const MAX_DENT := 0.32        # nejvetsi promacknuti jednoho mista (m)
 const REBUILD_GAP := 0.1      # s - jak casto nejvys se jedna sit znovu sestavi
 const PART_KEYS := ["kapota", "kufr", "dvere_lp", "dvere_pp", "dvere_lz", "dvere_pz",
-	"naraznik_predni", "naraznik_zadni", "blatnik_l", "blatnik_p"]
+	"naraznik_predni", "naraznik_zadni", "blatnik_l", "blatnik_p", "zrcatko_l", "zrcatko_p"]
 
 var car: Car
 var model: CarModel

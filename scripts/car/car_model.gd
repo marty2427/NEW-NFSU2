@@ -5,6 +5,11 @@ extends Node3D
 ## Souradnice vystupu: predek auta smeruje k -Z, zem je v y = 0.
 
 const CONFIG_PATH := "res://data/modely_aut.cfg"
+## Materialy pojmenovane jako predvolba (modely z dilny, tools/dilna) dostanou predvolbu samy.
+const PRESETS := ["lak", "zadni_svetlo", "predni_svetlo", "chrom", "cerny_lesk", "cerny_mat", "sedy", "sklo",
+	"svetlo_kryt", "svetlo_vnitrek", "blinkr", "mlhovka", "interier", "kov", "guma", "disk", "disk_tmavy", "zrcatko", "odrazka"]
+## Kola z dilny: uzly s temito nazvy (poradi PL, PP, ZL, ZP)
+const WHEEL_NODES := ["kolo_pl", "kolo_pp", "kolo_zl", "kolo_zp"]
 
 var car_id := ""
 ## Otocne uzly kol (natoceni + odpruzeni), poradi: PL, PP, ZL, ZP
@@ -103,6 +108,11 @@ func _build(is_player: bool, color: Color) -> void:
 	_setup_materials(scene, c, color)
 	_setup_lights(holder, c, is_player)
 	var part_map: Dictionary = c.call("dily", {})
+	if part_map.is_empty():
+		# model z dilny: dily jsou uzly pojmenovane podle klice (kapota, dvere_lp, ...)
+		for key in CarDamage.PART_KEYS:
+			if _find(scene, key):
+				part_map[key] = key
 	for key in part_map:
 		var value: Variant = part_map[key]
 		if value is Array:
@@ -220,6 +230,8 @@ func _setup_wheels(scene: Node, holder: Node3D, c: Callable) -> void:
 		template.free()
 	else:
 		var groups: Array = c.call("kola_uzly", [])
+		if groups.is_empty() and WHEEL_NODES.all(func(n): return _find(scene, n) != null):
+			groups = WHEEL_NODES.map(func(n): return [n])
 		var non_spin: Array = c.call("kolo_nerotuje", ["Cal"])
 		for i in groups.size():
 			var nodes: Array[Node3D] = []
@@ -469,6 +481,8 @@ func _setup_materials(scene: Node, c: Callable, color: Color) -> void:
 			var mat := m.mesh.surface_get_material(s)
 			var mname := mat.resource_name if mat else ""
 			var preset := ""
+			if mname in PRESETS:
+				preset = mname
 			if mname in paint_names:
 				preset = "lak"
 			if mat_map.has(mname):
