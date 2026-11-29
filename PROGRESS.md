@@ -154,7 +154,9 @@ Postup rozpadu: promáčkliny → praskající skla → uvolněné díly (planda
 
 ## Test Tripo vs. stažený model (Skyline R34) – připraveno, čeká na model z Tripa
 - **Vstup pro Tripo**: `assets/test_tripo/vstup/` = 4 pohledy (Front, Left, Back, Right) + 3/4 pohled našeho Skyline
-  na světlém pozadí, stejné měřítko, 1024 px. Složka má `.gdignore` (Godot ji neimportuje). Návod pro hráče: `assets/test_tripo/NAVOD.md`.
+  na světlém pozadí, stejné měřítko, 1024 px. Složka má `.gdignore` (Godot ji neimportuje). Návod pro hráče: `assets/test_tripo/NAVOD.md`,
+  prompt pro Cowork (vygeneruje v Tripu a nahraje GLB do `assets/test_tripo/` v této větvi): `assets/test_tripo/PROMPT_COWORK.md`,
+  obrázky i jako `skyline_tripo_vstup.zip` (repo je veřejné, odkaz `github.com/marty2427/NEW-NFSU2/raw/<větev>/assets/test_tripo/skyline_tripo_vstup.zip`).
   Vyrobeno: `godot --path . --resolution 1536x1536 res://scenes/dev/model_viewer.tscn -- --car=skyline --vstup --out=SLOZKA/skyline`
   (`--vstup` = světlé pozadí, odlesky z denní oblohy, stín, ořez všech pohledů stejným čtvercem).
 - **Srovnání**: `--demotest=ID --detail` = bez HUD, 8 záběrů nového auta (3/4 zepředu a zezadu, bok, předek, shora,

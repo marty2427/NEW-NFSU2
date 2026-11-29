@@ -3,7 +3,11 @@
 Cíl: postavit vedle sebe Skyline vygenerovaný v Tripu a stažený model, který už ve hře je.
 Obě auta se porovnají ve stejném nočním i denním světle a projedou stejným testem demolice.
 
-## 1. Vstupní obrázky (složka `vstup/`)
+Hotový prompt pro Cowork, který to celé udělá sám: `PROMPT_COWORK.md`.
+Obrázky ke stažení jako ZIP:
+https://github.com/marty2427/NEW-NFSU2/raw/claude/fervent-archimedes-bu9k3a/assets/test_tripo/skyline_tripo_vstup.zip
+
+## 1. Vstupní obrázky (složka `vstup/`, totéž je v `skyline_tripo_vstup.zip`)
 Jsou to snímky našeho staženého Skyline na světlém pozadí. Všechny mají stejné měřítko, takže Tripo dostane nejlepší možný vstup.
 - `1_predek.png` = **Front**
 - `2_levy_bok.png` = **Left** (levý bok auta, tedy strana, která je vlevo, když v autě sedíte a díváte se dopředu)
