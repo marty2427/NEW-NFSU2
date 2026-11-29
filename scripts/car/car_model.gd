@@ -39,7 +39,8 @@ static func build(id: String, is_player: bool, color := Color(0.1, 0.3, 0.8)) ->
 
 static func has_model(id: String) -> bool:
 	var cfg := ConfigFile.new()
-	return cfg.load(CONFIG_PATH) == OK and cfg.has_section(id)
+	# auto bez souboru modelu (napr. testovaci model, ktery neni v gitu) se nenabizi
+	return cfg.load(CONFIG_PATH) == OK and cfg.has_section(id) and ResourceLoader.exists(cfg.get_value(id, "soubor", ""))
 
 
 func _build(is_player: bool, color: Color) -> void:

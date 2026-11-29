@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Slozi snimky dvou aut z testu demolice vedle sebe (vlevo auto A, vpravo auto B).
+"""Slozi snimky dvou (nebo vice) aut z testu demolice vedle sebe (sloupce v poradi slozek).
 
 Snimky se nejdriv vyfoti:
   godot --path . -- --demotest=skyline --detail --noc --shots=SLOZKA_A
   godot --path . -- --demotest=skyline_tripo --detail --noc --shots=SLOZKA_B
 Pak:
-  python3 tools/porovnani_aut.py SLOZKA_A SLOZKA_B vystup.png [--nazvy "Stazeny model,Tripo"] [--sirka 760]
+  python3 tools/porovnani_aut.py SLOZKA_A SLOZKA_B [SLOZKA_C ...] vystup.png [--nazvy "Stazeny model,Tripo"] [--sirka 760]
 Snimky se paruji podle nazvu souboru; chybi-li na jedne strane, zustane pole sede.
 Potrebuje: Pillow
 """
@@ -43,7 +43,7 @@ def popisek(nazev: str) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    nazvy = ["A", "B"]
+    nazvy = ["A", "B", "C", "D"]
     sirka = 760
     if "--nazvy" in args:
         i = args.index("--nazvy")
@@ -53,33 +53,34 @@ def main() -> None:
         i = args.index("--sirka")
         sirka = int(args[i + 1])
         del args[i:i + 2]
-    if len(args) != 3:
+    if len(args) < 3:
         print(__doc__)
         sys.exit(1)
-    slozka_a, slozka_b, vystup = args
-    soubory = sorted(set(f for d in (slozka_a, slozka_b) if os.path.isdir(d)
+    *slozky, vystup = args
+    soubory = sorted(set(f for d in slozky if os.path.isdir(d)
                          for f in os.listdir(d) if f.endswith(".png")))
     if not soubory:
         print("Zadne snimky.")
         sys.exit(1)
     # vyska podle prvniho nalezeneho snimku
-    ukazka = next(Image.open(os.path.join(d, f)) for f in soubory for d in (slozka_a, slozka_b)
+    ukazka = next(Image.open(os.path.join(d, f)) for f in soubory for d in slozky
                   if os.path.isfile(os.path.join(d, f)))
     vyska = round(ukazka.height * sirka / ukazka.width)
     radek, hlavicka, mezera = 34, 56, 8
-    sirka_celkem = 2 * sirka + 3 * mezera
+    n = len(slozky)
+    sirka_celkem = n * sirka + (n + 1) * mezera
     vyska_celkem = hlavicka + len(soubory) * (radek + vyska + mezera) + mezera
     platno = Image.new("RGB", (sirka_celkem, vyska_celkem), (18, 18, 24))
     kresli = ImageDraw.Draw(platno)
     pismo_velke = ImageFont.truetype(PISMO, 30)
     pismo = ImageFont.truetype(PISMO, 22)
-    for k, nazev in enumerate(nazvy[:2]):
+    for k, nazev in enumerate(nazvy[:n]):
         kresli.text((mezera + k * (sirka + mezera) + 10, 12), nazev, font=pismo_velke, fill=(120, 220, 255))
     y = hlavicka
     for f in soubory:
         kresli.text((mezera + 10, y + 4), popisek(f), font=pismo, fill=(230, 230, 230))
         y += radek
-        for k, d in enumerate((slozka_a, slozka_b)):
+        for k, d in enumerate(slozky):
             x = mezera + k * (sirka + mezera)
             cesta = os.path.join(d, f)
             if os.path.isfile(cesta):

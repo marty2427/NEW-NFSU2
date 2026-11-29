@@ -18,3 +18,6 @@ __pycache__/
 
 # Casy kol a rekordy hrace (zustavaji jen u hrace)
 zaznamy/
+
+# Rozbalene modely z Tripa pro test (velke; v gitu jsou jen ZIPy v assets/test_tripo)
+assets/test_tripo/modely/
