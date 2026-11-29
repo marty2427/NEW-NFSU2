@@ -132,12 +132,13 @@ func _detail_views(car: Car) -> Array:
 		wheel = car.model.wheel_rest[0]
 	var lamp := Vector3(b.position.x + 0.2 * b.size.x, y0 + 0.55 * H, b.position.z)
 	return [
-		["34_predek", c + Vector3(-0.62, 0.3, -0.73).normalized() * 1.6 * L, c, 40.0],
-		["34_zad", c + Vector3(0.62, 0.32, 0.73).normalized() * 1.6 * L, c, 40.0],
+		["34_predek", c + Vector3(-0.62, 0.3, -0.73).normalized() * 1.3 * L, c, 40.0],
+		["34_zad", c + Vector3(0.62, 0.32, 0.73).normalized() * 1.3 * L, c, 40.0],
 		["bok", c + Vector3(-1.0, 0.12, 0.0).normalized() * 1.7 * L, c, 40.0],
 		["predek", c + Vector3(0.0, 0.15, -1.0).normalized() * 1.25 * L, c, 40.0],
 		["shora", c + Vector3(0.0, 1.0, 0.35).normalized() * 1.7 * L, c, 40.0],
 		["detail_svetlo", lamp + Vector3(-0.8, 0.35, -1.2), lamp, 40.0],
 		["detail_kolo", wheel + Vector3(-1.5, 0.35, -0.6), wheel, 40.0],
-		["interier", Vector3(b.position.x - 0.35, y0 + 0.9 * H, c.z + 0.1 * L), Vector3(c.x + 0.3, y0 + 0.55 * H, c.z - 0.12 * L), 60.0],
+		# nad bokem auta, dolu bocnim oknem na sedadla
+		["interier", Vector3(b.position.x - 0.9, y0 + 1.15 * H, c.z + 0.05 * L), Vector3(c.x + 0.25, y0 + 0.4 * H, c.z - 0.05 * L), 50.0],
 	]
